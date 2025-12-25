@@ -1,0 +1,7 @@
+{
+  "name": "Source by Studio Skara",
+  "description": "A branded PWA for managing Shopify listings, editing images with Nano Banana, and AI-driven SEO.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
