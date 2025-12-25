@@ -11,7 +11,7 @@ export interface ShopifyProductInput {
 
 export const createShopifyProduct = async (data: ShopifyProductInput) => {
   const shopUrl = localStorage.getItem('shopify_shop_url');
-  const accessToken = localStorage.getItem('shopify_admin_token');
+  const accessToken = localStorage.getItem('shopify_admin_token') || import.meta.env.VITE_SHOPIFY_ADMIN_ACCESS_TOKEN;
 
   if (!shopUrl || !accessToken) {
     throw new Error("Please configure Shopify credentials in Settings first.");

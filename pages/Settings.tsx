@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Lock, Globe, Key, Check, Eye, EyeOff } from 'lucide-react';
+import { Save, Lock, Globe, Key, Check, Eye, EyeOff, User } from 'lucide-react';
+import { useAuth } from '../components/AuthContext';
+import { auth } from '../services/firebase';
+import { signOut } from 'firebase/auth';
 
 const Settings: React.FC = () => {
+  const { user } = useAuth();
   const [shopUrl, setShopUrl] = useState('');
   const [adminToken, setAdminToken] = useState('');
   const [storefrontToken, setStorefrontToken] = useState('');
@@ -22,7 +26,7 @@ const Settings: React.FC = () => {
     localStorage.setItem('shopify_admin_token', adminToken);
     localStorage.setItem('shopify_storefront_token', storefrontToken);
     localStorage.setItem('app_access_token', accessToken);
-    
+
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);
   };
@@ -31,19 +35,19 @@ const Settings: React.FC = () => {
     setShowTokens(prev => ({ ...prev, [field]: !prev[field] }));
   };
 
-  const TokenInput = ({ 
-    label, 
-    value, 
-    onChange, 
-    fieldId, 
-    placeholder, 
+  const TokenInput = ({
+    label,
+    value,
+    onChange,
+    fieldId,
+    placeholder,
     icon: Icon,
-    description 
-  }: { 
-    label: string, 
-    value: string, 
-    onChange: (val: string) => void, 
-    fieldId: string, 
+    description
+  }: {
+    label: string,
+    value: string,
+    onChange: (val: string) => void,
+    fieldId: string,
     placeholder: string,
     icon: any,
     description?: string
@@ -53,14 +57,14 @@ const Settings: React.FC = () => {
         <Icon size={14} /> {label}
       </label>
       <div className="relative flex items-center">
-        <input 
+        <input
           type={showTokens[fieldId] ? "text" : "password"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="w-full p-4 border border-charcoal rounded-none focus:ring-1 focus:ring-charcoal outline-none font-sans text-sm tracking-widest bg-white pr-12"
           placeholder={placeholder}
         />
-        <button 
+        <button
           onClick={() => toggleVisibility(fieldId)}
           className="absolute right-4 text-gray-400 hover:text-charcoal"
           tabIndex={-1}
@@ -91,7 +95,7 @@ const Settings: React.FC = () => {
             <label className="block text-xs uppercase tracking-widest font-bold mb-2 flex items-center gap-2">
               <Globe size={14} /> Store URL
             </label>
-            <input 
+            <input
               type="text"
               value={shopUrl}
               onChange={(e) => setShopUrl(e.target.value)}
@@ -101,7 +105,7 @@ const Settings: React.FC = () => {
             <p className="mt-2 text-xs text-gray-400">The primary domain of your Shopify store.</p>
           </div>
 
-          <TokenInput 
+          <TokenInput
             label="Admin API Access Token"
             fieldId="adminToken"
             value={adminToken}
@@ -111,7 +115,7 @@ const Settings: React.FC = () => {
             description="Required for creating listings and updating inventory. Generated from a Custom App in Shopify Admin."
           />
 
-          <TokenInput 
+          <TokenInput
             label="Storefront API Access Token"
             fieldId="storefrontToken"
             value={storefrontToken}
@@ -122,8 +126,8 @@ const Settings: React.FC = () => {
           />
 
           <div className="pt-6 border-t border-gray-100 mt-6">
-             <h4 className="font-serif text-lg mb-4">Application Security</h4>
-             <TokenInput 
+            <h4 className="font-serif text-lg mb-4">Application Security</h4>
+            <TokenInput
               label="App Access Token"
               fieldId="accessToken"
               value={accessToken}
@@ -136,7 +140,7 @@ const Settings: React.FC = () => {
 
           {/* Save Button */}
           <div className="pt-6">
-            <button 
+            <button
               onClick={handleSave}
               className={`w-full md:w-auto px-8 py-4 text-xs uppercase tracking-[0.2em] font-bold transition-all rounded-none flex items-center justify-center gap-2
                 ${isSaved ? 'bg-green-600 text-white' : 'bg-charcoal text-white hover:bg-black'}
@@ -146,6 +150,21 @@ const Settings: React.FC = () => {
               {isSaved ? 'Configuration Saved' : 'Save Configuration'}
             </button>
           </div>
+        </div>
+      </div>
+      <div className="bg-white border border-borderGray p-8 shadow-sm mt-8">
+        <h3 className="font-serif text-2xl mb-6">User Account</h3>
+        <div className="space-y-6 max-w-2xl">
+          <div>
+            <p className="text-xs uppercase tracking-widest font-bold mb-2">Connected Account</p>
+            <p className="text-sm text-gray-600 font-sans">{user?.email}</p>
+          </div>
+          <button
+            onClick={() => signOut(auth)}
+            className="px-8 py-3 text-xs uppercase tracking-[0.2em] font-bold border border-charcoal text-charcoal hover:bg-charcoal hover:text-white transition-all rounded-none"
+          >
+            Log Out
+          </button>
         </div>
       </div>
     </div>
